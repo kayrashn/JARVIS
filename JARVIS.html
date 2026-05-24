@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JARVIS">
+<meta name="theme-color" content="#020912">
+<title>J.A.R.V.I.S.</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#00d4ff;--blue-dim:#0077aa;--gold:#ffc107;--red:#ff3860;--green:#00ff88;--dark:#020912;--panel:rgba(0,212,255,0.06);--border:rgba(0,212,255,0.22);--glow:0 0 18px rgba(0,212,255,0.45)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{height:100%;background:var(--dark);color:var(--blue);font-family:'Rajdhani',sans-serif;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.04) 1px,transparent 1px);background-size:40px 40px;animation:gs 20s linear infinite;pointer-events:none;z-index:0}
+@keyframes gs{to{background-position:0 40px}}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:1}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--border);background:rgba(2,9,18,.95);position:relative}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);animation:sw 3s ease-in-out infinite}
+@keyframes sw{0%,100%{opacity:.3}50%{opacity:1}}
+.logo{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;letter-spacing:6px;text-shadow:var(--glow);animation:lp 3s ease-in-out infinite}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.6}}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.clk{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--blue-dim);letter-spacing:1px}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:db 1.8s ease-in-out infinite}
+@keyframes db{0%,100%{opacity:1}50%{opacity:.2}}
+.tabs{flex-shrink:0;display:flex;border-bottom:1px solid var(--border);background:rgba(2,9,18,.9)}
+.tab{flex:1;padding:9px 2px;text-align:center;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:7px;font-weight:700;letter-spacing:1px;color:var(--blue-dim);border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);background:rgba(0,212,255,.06)}
+.page{display:none;flex:1;overflow:hidden;flex-direction:column}
+.page.on{display:flex}
+
+/* CHAT */
+#chatLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+#chatLog::-webkit-scrollbar{width:3px}
+#chatLog::-webkit-scrollbar-thumb{background:var(--border)}
+.msg{display:flex;gap:9px;animation:mi .3s ease}
+@keyframes mi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:8px;font-weight:700}
+.av.j{background:radial-gradient(circle,rgba(0,212,255,.2),transparent);color:var(--blue);box-shadow:var(--glow)}
+.av.u{background:radial-gradient(circle,rgba(255,193,7,.2),transparent);color:var(--gold);border-color:rgba(255,193,7,.3)}
+.mn{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:2px;color:var(--blue-dim);margin-bottom:3px}
+.mn.u{color:rgba(255,193,7,.5)}
+.mt{font-size:14px;line-height:1.6;color:rgba(255,255,255,.88)}
+.mc{background:rgba(0,0,0,.7);border:1px solid var(--border);padding:10px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--green);margin-top:6px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;border-radius:2px;position:relative}
+.cpbtn{position:absolute;top:5px;right:5px;padding:2px 7px;font-size:8px;border:1px solid var(--border);background:rgba(0,0,0,.8);color:var(--blue);cursor:pointer;font-family:'Orbitron',sans-serif}
+.trow{display:none;align-items:center;gap:7px;padding:4px 12px 8px}
+.trow.on{display:flex}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:tb 1s ease-in-out infinite}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+.ibar{flex-shrink:0;display:flex;gap:7px;align-items:center;padding:10px 12px;border-top:1px solid var(--border);background:rgba(2,9,18,.95);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.tin{flex:1;background:rgba(0,0,0,.5);border:1px solid var(--border);color:#fff;padding:10px 12px;font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;transition:border-color .2s;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);cursor:text;-webkit-user-select:text;user-select:text}
+.tin:focus{border-color:var(--blue);box-shadow:var(--glow)}
+.tin::placeholder{color:rgba(0,212,255,.3)}
+.ibtn{padding:10px 13px;border:1px solid var(--blue);background:rgba(0,212,255,.1);color:var(--blue);font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .18s;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%)}
+.ibtn:active{background:rgba(0,212,255,.3)}
+.ibtn.gold{border-color:var(--gold);color:var(--gold);background:rgba(255,193,7,.08)}
+.ibtn.gold:active{background:rgba(255,193,7,.25)}
+.ibtn.rec{border-color:var(--red);color:var(--red);background:rgba(255,56,96,.15);animation:rp .7s ease-in-out infinite}
+@keyframes rp{0%,100%{box-shadow:0 0 8px rgba(255,56,96,.3)}50%{box-shadow:0 0 25px rgba(255,56,96,.8)}}
+
+/* REAKTOR */
+#reaktorPage{align-items:center;justify-content:flex-start;gap:14px;padding:16px;overflow-y:auto}
+.arc-big{position:relative;width:150px;height:150px;cursor:pointer;flex-shrink:0}
+.arc-ring{position:absolute;border-radius:50%;border:2px solid transparent;animation:spin linear infinite}
+.arc-ring:nth-child(1){inset:0;border-color:var(--blue) transparent transparent transparent;animation-duration:3s}
+.arc-ring:nth-child(2){inset:12px;border-color:transparent var(--blue) transparent transparent;animation-duration:2s;animation-direction:reverse}
+.arc-ring:nth-child(3){inset:24px;border-color:var(--gold) transparent var(--gold) transparent;animation-duration:4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arc-core{position:absolute;inset:40px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--blue) 40%,#003344 100%);box-shadow:0 0 30px var(--blue),0 0 60px rgba(0,212,255,.4);animation:cg 2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;color:#fff;text-shadow:0 0 8px #fff;text-align:center;line-height:1.3}
+@keyframes cg{0%,100%{box-shadow:0 0 30px var(--blue)}50%{box-shadow:0 0 60px var(--blue)}}
+.arc-big.listening .arc-core{background:radial-gradient(circle,#fff 0%,var(--red) 40%,#330000 100%);animation:cgr .5s ease-in-out infinite}
+@keyframes cgr{0%,100%{box-shadow:0 0 40px var(--red)}50%{box-shadow:0 0 80px var(--red)}}
+.vvis{display:flex;align-items:center;justify-content:center;gap:3px;height:44px;width:100%;max-width:320px}
+.vb{width:4px;border-radius:2px;background:var(--blue);animation:vi 2s ease-in-out infinite;opacity:.3}
+.vb:nth-child(odd){animation-delay:.3s}.vb:nth-child(3n){animation-delay:.6s}
+@keyframes vi{0%,100%{height:4px}50%{height:12px}}
+.vb.active{opacity:1;animation:va .12s ease-in-out infinite alternate}
+.vb.active:nth-child(2n){animation-duration:.17s}.vb.active:nth-child(3n){animation-duration:.10s}
+@keyframes va{from{height:4px}to{height:40px}}
+.spstat{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--blue-dim);text-align:center;min-height:18px;letter-spacing:1px}
+.spstat.rec{color:var(--red)}
+.qcmds{width:100%;max-width:380px;display:flex;flex-direction:column;gap:6px}
+.qcmd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(0,212,255,.15);background:rgba(0,212,255,.03);cursor:pointer;font-size:12px;color:rgba(255,255,255,.7);font-family:'Share Tech Mono',monospace;transition:all .15s}
+.qcmd::before{content:'▶';color:var(--blue);font-size:8px;flex-shrink:0}
+.qcmd:active{border-color:var(--blue);background:rgba(0,212,255,.12);color:#fff}
+
+/* APPS */
+#appsPage{padding:12px;overflow-y:auto}
+.as-title{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blue-dim);margin:12px 0 8px;text-transform:uppercase}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.abt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:1px solid var(--border);background:rgba(0,212,255,.04);cursor:pointer;transition:all .15s;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.abt:active{background:rgba(0,212,255,.2);border-color:var(--blue)}
+.ai{font-size:24px}
+.al{font-family:'Orbitron',sans-serif;font-size:7px;letter-spacing:1px;color:var(--blue-dim);text-align:center;text-transform:uppercase}
+
+/* SISTEM */
+#sistemPage{padding:14px;overflow-y:auto}
+.scard{border:1px solid var(--border);background:var(--panel);padding:14px;margin-bottom:12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.sc-title{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blue-dim);margin-bottom:10px;text-transform:uppercase}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.slbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--blue-dim);width:70px;flex-shrink:0}
+.sbar{flex:1;height:6px;background:rgba(0,212,255,.12);border-radius:3px;overflow:hidden}
+.sfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));transition:width 1s ease;border-radius:3px}
+.sval{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--green);text-shadow:0 0 8px var(--green);width:38px;text-align:right;flex-shrink:0}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,212,255,.08)}
+.il{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--blue-dim)}
+.iv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--green)}
+.iv.b{color:var(--blue);text-shadow:var(--glow)}.iv.g{color:var(--gold)}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);padding:10px 18px;background:rgba(2,9,18,.97);border:1px solid var(--blue);color:#fff;font-family:'Rajdhani',sans-serif;font-size:13px;box-shadow:var(--glow);z-index:9999;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);animation:tin .25s ease,tout .3s ease 2.4s forwards}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes tout{to{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="hdr">
+  <div class="logo">J.A.R.V.I.S.</div>
+  <div class="hdr-r">
+    <div class="clk" id="clk">--:--:--</div>
+    <div class="sdot" id="sdot"></div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab on" onclick="showTab('chat',this)">💬 SOHBET</div>
+  <div class="tab" onclick="showTab('reaktor',this)">⚡ REAKTÖR</div>
+  <div class="tab" onclick="showTab('apps',this)">📱 UYGULAMALAR</div>
+  <div class="tab" onclick="showTab('sistem',this)">🖥️ SİSTEM</div>
+</div>
+
+<!-- CHAT -->
+<div class="page on" id="chatPage">
+  <div id="chatLog">
+    <div class="msg">
+      <div class="av j">JAR</div>
+      <div><div class="mn">J.A.R.V.I.S.</div><div class="mt">Sistemler aktive efendim. <strong>Just A Rather Very Intelligent System</strong> — Türkçe yapay zeka asistanınız hazır. Yazarak veya ⚡ Reaktör sekmesinden sesle komut verin!</div></div>
+    </div>
+  </div>
+  <div class="trow" id="trow">
+    <div class="av j">JAR</div>
+    <div style="display:flex;gap:4px;align-items:center"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+  </div>
+  <div class="ibar">
+    <input class="tin" id="inp" placeholder="» Komutunuzu yazın..." onkeydown="if(event.key==='Enter')send()">
+    <button class="ibtn gold" onclick="send()">↑</button>
+    <button class="ibtn" id="vBtn" onclick="toggleVoice()">🎙</button>
+  </div>
+</div>
+
+<!-- REAKTOR -->
+<div class="page" id="reaktorPage">
+  <div class="arc-big" id="arc" onclick="toggleVoice()">
+    <div class="arc-ring"></div><div class="arc-ring"></div><div class="arc-ring"></div>
+    <div class="arc-core" id="arcLbl">DOKUN<br>KONUŞ</div>
+  </div>
+  <div class="vvis" id="vvis">
+    <div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div>
+    <div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div>
+    <div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div>
+  </div>
+  <div class="spstat" id="spstat">Reaktöre dokun → konuş</div>
+  <div class="qcmds">
+    <div class="qcmd" onclick="sq('Python ile web scraper yaz')">Python web scraper yaz</div>
+    <div class="qcmd" onclick="sq('React ile to-do list uygulaması kodu yaz')">React uygulaması kodu</div>
+    <div class="qcmd" onclick="sq('Bana SQL JOIN örneği yaz')">SQL JOIN örneği</div>
+    <div class="qcmd" onclick="sq('Bana motivasyon ver')">Motivasyon ver</div>
+    <div class="qcmd" onclick="sq('Bugün yapabileceğim üretken bir şey öner')">Günlük öneri</div>
+    <div class="qcmd" onclick="sq('Basit bir HTML şablonu ver')">HTML şablonu</div>
+  </div>
+</div>
+
+<!-- APPS -->
+<div class="page" id="appsPage">
+  <div class="as-title">🎵 Müzik & Video</div>
+  <div class="agrid">
+    <div class="abt" onclick="openApp('https://open.spotify.com','Spotify')"><div class="ai">🎵</div><div class="al">Spotify</div></div>
+    <div class="abt" onclick="openApp('https://youtube.com','YouTube')"><div class="ai">▶️</div><div class="al">YouTube</div></div>
+    <div class="abt" onclick="openApp('https://soundcloud.com','SoundCloud')"><div class="ai">🎧</div><div class="al">SoundCloud</div></div>
+    <div class="abt" onclick="openApp('https://netflix.com','Netflix')"><div class="ai">🎬</div><div class="al">Netflix</div></div>
+  </div>
+  <div class="as-title">💬 Mesajlaşma</div>
+  <div class="agrid">
+    <div class="abt" onclick="openApp('https://web.whatsapp.com','WhatsApp')"><div class="ai">💬</div><div class="al">WhatsApp</div></div>
+    <div class="abt" onclick="openApp('https://instagram.com','Instagram')"><div class="ai">📸</div><div class="al">Instagram</div></div>
+    <div class="abt" onclick="openApp('https://twitter.com','Twitter/X')"><div class="ai">🐦</div><div class="al">Twitter</div></div>
+    <div class="abt" onclick="openApp('https://discord.com/app','Discord')"><div class="ai">🎮</div><div class="al">Discord</div></div>
+    <div class="abt" onclick="openApp('https://telegram.org','Telegram')"><div class="ai">✈️</div><div class="al">Telegram</div></div>
+    <div class="abt" onclick="openApp('https://reddit.com','Reddit')"><div class="ai">📰</div><div class="al">Reddit</div></div>
+    <div class="abt" onclick="openApp('https://tiktok.com','TikTok')"><div class="ai">🎵</div><div class="al">TikTok</div></div>
+    <div class="abt" onclick="openApp('https://linkedin.com','LinkedIn')"><div class="ai">💼</div><div class="al">LinkedIn</div></div>
+  </div>
+  <div class="as-title">🛠️ Üretkenlik</div>
+  <div class="agrid">
+    <div class="abt" onclick="openApp('https://mail.google.com','Gmail')"><div class="ai">📧</div><div class="al">Gmail</div></div>
+    <div class="abt" onclick="openApp('https://drive.google.com','Drive')"><div class="ai">☁️</div><div class="al">G.Drive</div></div>
+    <div class="abt" onclick="openApp('https://docs.google.com','Docs')"><div class="ai">📄</div><div class="al">G.Docs</div></div>
+    <div class="abt" onclick="openApp('https://sheets.google.com','Sheets')"><div class="ai">📊</div><div class="al">Sheets</div></div>
+    <div class="abt" onclick="openApp('https://notion.so','Notion')"><div class="ai">📝</div><div class="al">Notion</div></div>
+    <div class="abt" onclick="openApp('https://trello.com','Trello')"><div class="ai">📋</div><div class="al">Trello</div></div>
+    <div class="abt" onclick="openApp('https://calendar.google.com','Takvim')"><div class="ai">📅</div><div class="al">Takvim</div></div>
+    <div class="abt" onclick="openApp('https://keep.google.com','Keep')"><div class="ai">🗒️</div><div class="al">Keep</div></div>
+  </div>
+  <div class="as-title">💻 Geliştirici</div>
+  <div class="agrid">
+    <div class="abt" onclick="openApp('https://github.com','GitHub')"><div class="ai">💻</div><div class="al">GitHub</div></div>
+    <div class="abt" onclick="openApp('https://figma.com','Figma')"><div class="ai">🎨</div><div class="al">Figma</div></div>
+    <div class="abt" onclick="openApp('https://codepen.io','CodePen')"><div class="ai">🖊️</div><div class="al">CodePen</div></div>
+    <div class="abt" onclick="openApp('https://vercel.com','Vercel')"><div class="ai">🚀</div><div class="al">Vercel</div></div>
+  </div>
+  <div class="as-title">🌐 Diğer</div>
+  <div class="agrid">
+    <div class="abt" onclick="openApp('https://maps.google.com','Maps')"><div class="ai">🗺️</div><div class="al">Maps</div></div>
+    <div class="abt" onclick="openApp('https://translate.google.com','Çeviri')"><div class="ai">🌐</div><div class="al">Çeviri</div></div>
+    <div class="abt" onclick="openApp('https://amazon.com.tr','Amazon')"><div class="ai">🛍️</div><div class="al">Amazon</div></div>
+    <div class="abt" onclick="openApp('https://hepsiburada.com','Hepsiburada')"><div class="ai">🛒</div><div class="al">Hepsiburada</div></div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- SİSTEM -->
+<div class="page" id="sistemPage">
+  <div class="scard">
+    <div class="sc-title">▶ Sistem Kaynakları</div>
+    <div class="srow"><div class="slbl">CPU</div><div class="sbar"><div class="sfill" id="cpuF" style="width:65%"></div></div><div class="sval" id="cpuV">65%</div></div>
+    <div class="srow"><div class="slbl">BELLEK</div><div class="sbar"><div class="sfill" id="memF" style="width:52%"></div></div><div class="sval" id="memV">52%</div></div>
+    <div class="srow"><div class="slbl">AĞ</div><div class="sbar"><div class="sfill" style="width:88%"></div></div><div class="sval" style="color:var(--blue)">ONL</div></div>
+    <div class="srow"><div class="slbl">AI GÜCÜ</div><div class="sbar"><div class="sfill" style="width:100%"></div></div><div class="sval" style="color:var(--blue)">AKT</div></div>
+  </div>
+  <div class="scard">
+    <div class="sc-title">▶ Sistem Bilgisi</div>
+    <div class="irow"><div class="il">VERSİYON</div><div class="iv b">J.A.R.V.I.S. v2.0</div></div>
+    <div class="irow"><div class="il">AI MOTORİ</div><div class="iv b">Claude Sonnet 4</div></div>
+    <div class="irow"><div class="il">DİL</div><div class="iv g">Türkçe</div></div>
+    <div class="irow"><div class="il">SES TANIMA</div><div class="iv" id="srStat">...</div></div>
+    <div class="irow"><div class="il">PLATFORM</div><div class="iv" id="platV">...</div></div>
+    <div class="irow" style="border:none"><div class="il">DURUM</div><div class="iv" style="color:var(--green)">AKTİF ✓</div></div>
+  </div>
+  <div class="scard">
+    <div class="sc-title">▶ API Anahtarı (Opsiyonel)</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:10px">Claude.ai üzerinde kullanırken gerekmez.<br>Kendi sunucunda kullanmak için:<br><span style="color:var(--blue)">console.anthropic.com</span></div>
+    <div style="display:flex;gap:7px">
+      <input id="apiKeyIn" type="password" class="tin" style="flex:1;font-size:11px" placeholder="sk-ant-...">
+      <button class="ibtn gold" onclick="saveKey()" style="padding:10px 12px;font-size:8px">KAYDET</button>
+    </div>
+    <div id="keyStatus" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--blue-dim);margin-top:6px"></div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+</div>
+<script>
+let apiKey = localStorage.getItem('jv_key') || '';
+let busy = false, listening = false, recog = null;
+const HIST = [];
+
+// TABS
+function showTab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id+'Page').classList.add('on');
+  el.classList.add('on');
+}
+
+// CLOCK
+setInterval(() => { document.getElementById('clk').textContent = new Date().toLocaleTimeString('tr-TR'); }, 1000);
+
+// STATS
+setInterval(() => {
+  const c = 38+Math.random()*45, m = 35+Math.random()*40;
+  document.getElementById('cpuV').textContent = c.toFixed(0)+'%';
+  document.getElementById('memV').textContent = m.toFixed(0)+'%';
+  document.getElementById('cpuF').style.width = c+'%';
+  document.getElementById('memF').style.width = m+'%';
+}, 3000);
+
+// INIT
+window.addEventListener('load', () => {
+  const sr = !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  const srEl = document.getElementById('srStat');
+  srEl.textContent = sr ? 'DESTEKLENIYOR ✓' : 'DESTEKLENMİYOR';
+  srEl.style.color = sr ? 'var(--green)' : 'var(--red)';
+  const ua = navigator.userAgent;
+  document.getElementById('platV').textContent = /Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':'Masaüstü';
+  if(apiKey) { document.getElementById('keyStatus').textContent='✓ API anahtarı kayıtlı'; document.getElementById('keyStatus').style.color='var(--green)'; }
+});
+
+// API KEY
+function saveKey() {
+  const v = document.getElementById('apiKeyIn').value.trim();
+  if(!v) return;
+  apiKey = v; localStorage.setItem('jv_key', v);
+  document.getElementById('keyStatus').textContent = '✓ Kaydedildi!';
+  document.getElementById('keyStatus').style.color = 'var(--green)';
+  document.getElementById('apiKeyIn').value = '';
+  toast('API anahtarı kaydedildi ✓');
+}
+
+// APPS
+function openApp(url, name) { window.open(url,'_blank'); toast('⚡ '+name+' açılıyor...'); }
+
+// TOAST
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 3000);
+}
+
+// CHAT
+async function send() {
+  if(busy) return;
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim(); if(!text) return;
+  inp.value = '';
+  addMsg('user', text);
+  HIST.push({role:'user',content:text});
+  busy=true; setAI(true);
+  try {
+    const headers = {'Content-Type':'application/json'};
+    if(apiKey) { headers['x-api-key']=apiKey; headers['anthropic-version']='2023-06-01'; }
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers,
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system:'Sen J.A.R.V.I.S. — Türkçe konuşan yapay zeka asistansın. Tony Stark\'ın JARVIS\'inden ilham alındın. Daima Türkçe yanıt ver. "Efendim" hitabını kullan. Kod sorularında gerçek çalışan kod yaz. Kısa ve etkili ol.',
+        messages:HIST.slice(-10)
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(b=>b.text||'').join('')||'Sinyal alınamadı efendim.';
+    addMsg('jarvis',reply);
+    HIST.push({role:'assistant',content:reply});
+    speak(reply.replace(/<[^>]+>/g,'').substring(0,200));
+  } catch(e) {
+    addMsg('jarvis','Bağlantı hatası efendim. İnternet bağlantınızı kontrol edin.');
+  } finally { busy=false; setAI(false); }
+}
+
+function sq(text) { document.getElementById('inp').value=text; showTab('chat',document.querySelector('.tab')); send(); }
+
+function setAI(on) {
+  document.getElementById('trow').className='trow'+(on?' on':'');
+  const d=document.getElementById('sdot');
+  d.style.background=on?'var(--gold)':'var(--green)';
+  d.style.boxShadow=on?'0 0 8px var(--gold)':'0 0 8px var(--green)';
+}
+
+function addMsg(role,text) {
+  const log=document.getElementById('chatLog'); const isJ=role==='jarvis';
+  const d=document.createElement('div'); d.className='msg';
+  let html=text
+    .replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,code)=>{
+      const e=code.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return `<div class="mc"><button class="cpbtn" onclick="cp(this)">KOPYALA</button>${e}</div>`;
+    })
+    .replace(/`([^`]+)`/g,'<code style="background:rgba(0,212,255,.12);padding:1px 4px;font-family:Share Tech Mono,monospace;font-size:11px">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n/g,'<br>');
+  d.innerHTML=`<div class="av ${isJ?'j':'u'}">${isJ?'JAR':'SİZ'}</div><div style="flex:1"><div class="mn ${isJ?'':'u'}">${isJ?'J.A.R.V.I.S.':'KOMUTANT'}</div><div class="mt">${html}</div></div>`;
+  log.insertBefore(d,document.getElementById('trow'));
+  d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function cp(btn) {
+  const code=btn.parentElement.textContent.replace('KOPYALA','').trim();
+  navigator.clipboard.writeText(code).then(()=>{btn.textContent='✓';setTimeout(()=>btn.textContent='KOPYALA',2000)});
+}
+
+// VOICE
+function toggleVoice() { listening?stopVoice():startVoice(); }
+function startVoice() {
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Chrome gerekli — ses tanıma desteklenmiyor');return;}
+  recog=new SR(); recog.lang='tr-TR'; recog.continuous=false; recog.interimResults=true;
+  listening=true; setVUI(true);
+  recog.onresult=e=>{
+    let f='',i='';
+    for(let x=e.resultIndex;x<e.results.length;x++){if(e.results[x].isFinal)f+=e.results[x][0].transcript;else i+=e.results[x][0].transcript;}
+    const t=f||i; document.getElementById('inp').value=t;
+    document.getElementById('spstat').textContent=t?`"${t}"`:'Dinleniyor...';
+    if(f){stopVoice();setTimeout(send,300);}
+  };
+  recog.onerror=e=>{stopVoice();if(e.error!=='aborted')toast('Ses hatası: '+e.error);};
+  recog.onend=()=>{if(listening)stopVoice();};
+  recog.start();
+}
+function stopVoice(){
+  listening=false; try{recog?.stop();}catch(e){}
+  setVUI(false);
+}
+function setVUI(on){
+  document.getElementById('arc').className='arc-big'+(on?' listening':'');
+  document.getElementById('arcLbl').innerHTML=on?'DİNLİ<br>YORUM':'DOKUN<br>KONUŞ';
+  document.getElementById('spstat').textContent=on?'🎙 Dinleniyor... konuşun':'Reaktöre dokun → konuş';
+  document.getElementById('spstat').className='spstat'+(on?' rec':'');
+  document.getElementById('vBtn').className='ibtn'+(on?' rec':'');
+  document.getElementById('vBtn').textContent=on?'⏹':'🎙';
+  document.querySelectorAll('.vb').forEach(b=>b.classList.toggle('active',on));
+}
+
+// TTS
+function speak(text){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='tr-TR';u.rate=1.05;u.pitch=0.88;u.volume=0.9;
+  const tr=speechSynthesis.getVoices().find(v=>v.lang.startsWith('tr'));
+  if(tr)u.voice=tr;
+  speechSynthesis.speak(u);
+}
+speechSynthesis?.getVoices?.();
+</script>
+</body>
+</html>
